@@ -107,7 +107,7 @@
 <div class="wrap">
   <span class="eyebrow">Legal</span>
   <h1>Privacy Policy</h1>
-  <p class="updated">Last updated: July 2026</p>
+  <p class="updated">Last updated: 2026-11-05</p>
 
   <p>txtradar is a browser extension that highlights your watch-list words across documents and web pages you review. This policy explains what we collect, how it is used, and the choices you have. We do not sell your data, and we do not use it for advertising.</p>
 
@@ -116,20 +116,24 @@
     <li><strong>Account details</strong> — if you create an account, your email address and an encrypted password (handled by our authentication provider, Supabase).</li>
     <li><strong>Your watch-lists and notes</strong> — the categories, words, aliases, and notes you create. These sync to your account so they are available across your devices.</li>
     <li><strong>Shared-list data</strong> — if you share a list, its contents and the email/role of invited teammates are stored so the team can use it. Each added word records the contributor's name and date.</li>
-    <li><strong>Limited usage counts</strong> — for AI features we keep per-day counts to enforce rate limits.</li>
   </ul>
 
   <h2>Document and page content</h2>
   <div class="card">
     <p style="margin:0;">Highlighting happens <strong>locally in your browser</strong>. The text of the PDFs, files, and web pages you scan is <strong>not sent to our servers</strong> for ordinary highlighting or file scanning.</p>
   </div>
-  <p>The only time text leaves your device is when <strong>you explicitly use an AI feature</strong> (e.g. "AI triage" or "suggest aliases"). In that case the relevant text is sent through our secure server function to an AI provider (Anthropic) to generate the result, and is not used to train models. AI features are limited to enabled accounts.</p>
+  <p>The only time text leaves your device is when <strong>you explicitly use an AI feature</strong>, such as AI triage or Explain. <strong>It never passes through txtradar.</strong> We do not run an AI service and there is no server of ours in the path. You choose who answers, in Options &rarr; AI:</p>
+  <ul>
+    <li><strong>Chrome’s built-in model</strong> — runs on your own computer. Nothing leaves the device at all.</li>
+    <li><strong>Your own Anthropic key</strong> — the text goes directly from your browser to Anthropic, under your account and your billing.</li>
+    <li><strong>Your own Google key</strong> — the text goes directly from your browser to Google, under your account and your billing.</li>
+  </ul>
+  <p>Because the request is made by your browser under your own key, your documents are never visible to us. Your provider’s terms govern what they do with it; neither Anthropic nor Google trains on API content. If you have not set up a provider, AI features tell you so and stop — they do not fall back to anything.</p>
 
   <h2>How we use your information</h2>
   <ul>
     <li>To provide the core features — saving, syncing, and applying your watch-lists and notes.</li>
     <li>To enable shared lists among the teammates you invite.</li>
-    <li>To operate AI features you choose to use, and to rate-limit them.</li>
     <li>To secure the service and prevent abuse.</li>
   </ul>
 
@@ -146,7 +150,8 @@
   <p class="muted">txtradar does not collect browsing history, and it only acts on pages when you enable scanning.</p>
 
   <h2>Data sharing</h2>
-  <p>We do not sell or rent your data. We share information only with the service providers needed to run txtradar (Supabase for hosting/auth; Anthropic for AI features you invoke), and only as required to provide the service or comply with law.</p>
+  <p>We do not sell or rent your data. The only service provider we share with is <strong>Supabase</strong>, which hosts our database and handles sign-in, and only as required to provide the service or comply with law.</p>
+  <p>AI providers are <em>not</em> our subprocessors. When you use an AI feature with your own key, your browser contacts Anthropic or Google directly under <em>your</em> account. We are not a party to that request and never receive its contents.</p>
 
   <h2>Retention and your choices</h2>
   <ul>
