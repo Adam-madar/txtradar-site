@@ -116,6 +116,7 @@
     <li><strong>Account details</strong> — if you create an account, your email address and an encrypted password (handled by our authentication provider, Supabase).</li>
     <li><strong>Your watch-lists and notes</strong> — the categories, words, aliases, and notes you create. These sync to your account so they are available across your devices.</li>
     <li><strong>Shared-list data</strong> — if you share a list, its contents and the email/role of invited teammates are stored so the team can use it. Each added word records the contributor's name and date.</li>
+    <li><strong>Early-access requests</strong> — if you request access on txtradar.com, the name and email address you enter, what you tell us you review (optional), and the date of your request. We use these to decide on your request and send your invite.</li>
   </ul>
 
   <h2>Document and page content</h2>
@@ -150,13 +151,16 @@
   <p class="muted">txtradar does not collect browsing history, and it only acts on pages when you enable scanning.</p>
 
   <h2>Data sharing</h2>
-  <p>We do not sell or rent your data. The only service provider we share with is <strong>Supabase</strong>, which hosts our database and handles sign-in, and only as required to provide the service or comply with law.</p>
+  <p>We do not sell or rent your data. We use two service providers, and only as required to provide the service or comply with law: <strong>Supabase</strong>, which hosts our database and handles sign-in, and <strong>Cloudflare</strong>, which helps us block automated signups on our website.</p>
   <p>AI providers are <em>not</em> our subprocessors. When you use an AI feature with your own key, your browser contacts Anthropic or Google directly under <em>your</em> account. We are not a party to that request and never receive its contents.</p>
+
+  <h2>Bot protection on our website</h2>
+  <p>When you submit the early-access form on txtradar.com, we use Cloudflare Turnstile to check that the request comes from a person. Cloudflare receives technical information such as your IP address and details about your browser and device. We do not send Cloudflare the name, email address or note you enter. Cloudflare uses this information to detect bots for us and to improve its own bot detection, as described in its <a href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener">Turnstile Privacy Addendum</a>. Turnstile runs only when you submit that form. It is not part of the txtradar extension.</p>
 
   <h2>Retention and your choices</h2>
   <ul>
     <li>You can edit or delete your watch-lists and notes at any time in the extension.</li>
-    <li>You can request deletion of your account and associated data by emailing us.</li>
+    <li>You can request deletion of your account, early-access request and associated data by emailing us.</li>
     <li>Deleted items may be retained briefly in backups before being purged.</li>
   </ul>
 
