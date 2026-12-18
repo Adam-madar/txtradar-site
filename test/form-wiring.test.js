@@ -12,7 +12,7 @@ function formScript() {
   return html.slice(at, html.indexOf('</script>', at));
 }
 
-function page({ status = 200, captcha = 'ok' } = {}) {
+function page({ status = 200, captcha = 'ok', hostname = 'localhost' } = {}) {
   const calls = [];
   const els = {};
   const el = (id) => (els[id] ??= {
@@ -32,7 +32,7 @@ function page({ status = 200, captcha = 'ok' } = {}) {
   };
   const window = { turnstile };
   const ctx = {
-    window, turnstile, location: { hostname: 'localhost' }, setTimeout, clearTimeout, Promise, console,
+    window, turnstile, location: { hostname }, setTimeout, clearTimeout, Promise, console,
     document: { getElementById: (id) => els[id] || null, createElement: () => el('new' + Math.random()), head: el('head') },
     fetch: async (url, init) => { calls.push({ url, body: JSON.parse(init.body) }); return { ok: status === 200, status }; },
   };
@@ -73,4 +73,13 @@ test('duplicate and rejected signups get the right message', async () => {
   assert.match(dup.els.invMsg.textContent, /already on the list/);
   const bad = page({ status: 403 }); await bad.submit();
   assert.match(bad.els.invMsg.textContent, /didn't go through/);
+});
+
+test('the live site uses a real Turnstile key, never the test key', async () => {
+  const p = page({ hostname: 'txtradar.com' });
+  await p.submit();
+  const widget = p.calls.find((c) => c.turnstile);
+  assert.ok(widget, 'no Turnstile widget was created');
+  assert.match(widget.turnstile.sitekey, /^0x4/);
+  assert.equal(sent(p).length, 1);
 });

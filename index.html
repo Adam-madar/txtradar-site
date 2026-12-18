@@ -725,7 +725,7 @@
     var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpqaXZtYndkYmZ3aWdybHVnYnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTk2MjcsImV4cCI6MjA5NzM3NTYyN30.-tqOb86BhHJ2TdXlaNsLPI8axthkhmOsEOiJcrz38FY";
     // Public by design. The matching secret lives only in Supabase. Localhost
     // uses Cloudflare's always-pass test key, which the live function rejects.
-    var TURNSTILE_SITE_KEY = location.hostname === "localhost" ? "1x00000000000000000000AA" : "";
+    var TURNSTILE_SITE_KEY = location.hostname === "localhost" ? "1x00000000000000000000AA" : "0x4AAAAAAG2qjVSKM5z-p2ta";
     var form = document.getElementById("inviteForm");
     if (!form) return;
     var busy = false;
