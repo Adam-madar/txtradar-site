@@ -1,37 +1,53 @@
-State as of: 65d7056  ·  Branch: main  ·  Written: 2026-09-02
-This session: SHOWCASE_VIDEO  ·  Archive copy: docs/handoffs/HANDOFF_2026-09-02_SHOWCASE_VIDEO.md
-Previous handoff: docs/handoffs/HANDOFF_2026-08-28_APPLE_REDESIGN.md
+State as of: 9018be9  ·  Branch: main  ·  Written: 2026-12-18
+This session: WAITLIST_BOT_PROTECTION  ·  Archive copy: docs/handoffs/HANDOFF_2026-12-18_WAITLIST_BOT_PROTECTION.md
+Previous handoff: docs/handoffs/HANDOFF_2026-09-02_SHOWCASE_VIDEO.md
 
 # 👉 START HERE
 
-**Status in one line:** Apple-style site live with interactive demo + watch-list notch (`8518a22`) and a one-minute "Watch the tour" showcase video (`65d7056`, verified live 2026-09-02).
+**Status in one line:** the early-access form is protected by Cloudflare Turnstile and a Supabase signup function, live since 2026-12-18, and the waitlist table no longer accepts public inserts.
 
 ## ⛔ READ FIRST — these will burn your session
-1. **Push to main = instant public deploy** (GitHub Pages + CNAME). No staging. Verify locally first — static server config `txtradar-site` (port 8794) lives in the ceo-dash project's `.claude/launch.json`.
-2. **This repo IS the public website.** Every committed file is fetchable at txtradar.com/<path>. Never commit anything sensitive.
-3. **index.html live wiring that must survive any edit:** the `STORE_URL` flip (paste store URL → CTAs become install links, invite form hides), the Supabase waitlist form (`#inviteForm`, single DOM node — the request-access sheet BORROWS it while open; never duplicate the form or its IDs), the Chrome Web Store badge rule, and the watch-list notch (`#notch`) that drives the interactive demo.
-4. **The tour video section (`#tour`) references `assets/showcase-tour.webm/.mp4` + `showcase-poster.jpg` by exact path.** The video is GENERATED — sources + render pipeline are NOT in this repo: `Desktop\AI AMM\TEXT RADAR\promo-videos\sources\` (see archive handoff for the rebuild recipe). Don't re-record; re-render.
+1. **Push to main = instant public deploy** (GitHub Pages + CNAME). No staging. Run the tests and check locally first.
+2. **This repo IS the public website.** Every committed file, including this one, is fetchable at txtradar.com/<path>. No secrets, names or email addresses of requesters.
+3. **Never reopen public inserts on `public.waitlist`.** The old form wrote straight to the table with the public key, so bots skipped the page. If signups break, fix the function. Do not re-add the `waitlist_insert_anon` policy or grant insert to `anon`.
+4. **The signup path has four parts that must agree:** the form script in `index.html` → Edge Function `waitlist-signup` (source in `supabase/functions/`) → Turnstile → the table. Turnstile action is `waitlist`; allowed hosts are `txtradar.com` and `www.txtradar.com`. Change one and check the others.
+5. **Pushing does not deploy the function.** It is deployed to Supabase separately.
+6. **The Turnstile widget is created at submit time on purpose.** The request-access sheet BORROWS the single `#inviteForm` node, and moving a loaded widget resets it. Never duplicate the form or its IDs.
+7. **Other index.html wiring that must survive any edit:** the `STORE_URL` flip (CTAs become install links, form hides), the Chrome Web Store badge rule, and the watch-list notch (`#notch`) that drives the demo.
+8. **The tour video (`#tour`) uses `assets/showcase-tour.webm/.mp4` + `showcase-poster.jpg` by exact path.** It is generated; sources are not in this repo. See the 2026-09-02 archive. Re-render, don't re-record.
 
 ## Deployed vs committed
-- Committed on `main`: `65d7056`
-- Live in production:  `65d7056` — verified 2026-09-02
-- Verify with: `curl -s https://txtradar.com | grep -c tour-frame` (1 = tour section live)
+- Committed on `main`: `9018be9` (this handoff is a later commit)
+- Live on txtradar.com: `9018be9`, verified 2026-12-18 (home page matched the commit)
+- Edge Function `waitlist-signup`: version 1, same source as `9018be9`
+- Database: `20261218_waitlist_close_public_insert.sql` applied 2026-12-18
+- Verify site: `curl -s https://txtradar.com | grep -c functions/v1/waitlist-signup` (1 = new form live)
+- Tests: `node --test test/*.test.js` (16 passing on 2026-12-18)
+
+## Configuration
+- Turnstile site key: in `index.html`, public by design. Localhost uses Cloudflare's test key, which the live function rejects.
+- Turnstile secret: only in Supabase Edge Function secrets, as `TURNSTILE_SECRET_KEY`. If it is missing, signups fail closed with a 503.
+- Refusal reasons are in the function's logs ("Turnstile rejected: ...").
 
 ## Working tree
-- Clean at handoff time. Nothing dirty or untracked on purpose.
-- **Never commit:** borrower/client data, keys beyond the by-design-public Supabase anon key.
+- **Untracked:** `demo/` — a website live demo from an earlier session, awaiting Adam's review. Don't commit, delete or publish it without a yes.
+- **Never commit:** borrower/client data, requester details, or any key beyond the public Supabase key and Turnstile site key.
 
 ## Not done / unverified
-- [ ] Testimonials section still hidden (`#loved`, display:none) awaiting real quotes
-- [ ] Waitlist TEST ROW from 2026-08-28 may still be in Supabase `waitlist` (`Form Test (Claude)`) — delete at will
-- [ ] STORE_URL still empty — when the Chrome Web Store listing goes live, paste the URL into `STORE_URL` in index.html and redeploy
+- [ ] Delete the backup table `waitlist_backup.removed_20261218` (23 removed junk and test rows) around 2027-01-17, after asking Adam
+- [ ] No full signup has been run since public inserts closed on 2026-12-18. One passed through the function just before, and direct inserts are confirmed refused. Done = a new row arrives via the live form
+- [ ] When the human check appears, the form still says "Sending…". Suggested: "Please tick the box to continue". Not approved yet
+- [ ] Testimonials section still hidden (`#loved`), awaiting real quotes
+- [ ] `STORE_URL` still empty. Hiding the form later does not remove the function
 
 ## Don'ts — traps and settled decisions
-- ⛔ Theme is ADAPTIVE (light default, dark via prefers-color-scheme) — settled 2026-08-28, don't force dark.
-- ⛔ `assets/radar.js` is the shared brand radar (extension uses it too) — don't restyle or replace.
-- ⛔ Design system = `apple-site` skill (system fonts, spring physics, reduced-motion fallbacks) — keep new UI consistent.
-- ⛔ Tour video: NO autoplay (settled 2026-09-02 — 5 MB, mobile visitors); click-to-play with poster.
-- ⛔ Video edits happen in the scene HTML sources + re-render, never by editing the encoded files.
+- ⛔ Don't test signups in the Claude app's browser: a tab opened before a deploy keeps the old page, and Cloudflare treats it as automated. Use normal Chrome.
+- ⛔ Not seeing the "Verify you are human" box is normal. It shows only when Cloudflare wants a click.
+- ⛔ The privacy policy names Cloudflare and the early-access data. If the form or its providers change, update it.
+- ⛔ Theme is ADAPTIVE (light default, dark via prefers-color-scheme). Settled 2026-08-28.
+- ⛔ `assets/radar.js` is the shared brand radar. Don't restyle or replace it.
+- ⛔ Design system = `apple-site` skill. Keep new UI consistent.
+- ⛔ Tour video: NO autoplay. Settled 2026-09-02.
 
 ## Next action
-When the Chrome Web Store listing is live: set `STORE_URL` in index.html, verify locally on 8794, push.
+Submit one signup through txtradar.com in normal Chrome and confirm the row arrives through `waitlist-signup`.
