@@ -649,7 +649,10 @@
       <input type="text" id="invName" placeholder="Full name" required maxlength="80" />
       <input type="email" id="invEmail" placeholder="Email" required maxlength="120" />
       <input type="text" id="invNote" placeholder="What do you review? (optional)" maxlength="160" />
+      <!-- trap field: hidden from people, filled in by bots -->
+      <div style="position:absolute;left:-9999px" aria-hidden="true"><input type="text" id="invTrap" name="website_hp" tabindex="-1" autocomplete="off" /></div>
       <button type="submit" class="btn primary" style="font-size:15px;">Request early access</button>
+      <div id="invCheck" style="flex-basis:100%"></div>
       <p id="invMsg" class="cta-note" style="display:none; width:100%;"></p>
     </form>
     <a class="btn primary cta-install" data-live="Add to Chrome — free" href="#" style="display:none; font-size:16px; padding:13px 24px; margin-top:24px;">Add to Chrome</a>
@@ -716,26 +719,65 @@
     if (f) f.style.display = "none";   // public launch: direct install replaces the invite form
   }
 
-  // ---- invite-only beta: early-access request form → Supabase waitlist ----
+  // ---- invite-only beta: early-access request form → waitlist-signup function ----
   (function () {
     var SB_URL = "https://jjivmbwdbfwigrlugbra.supabase.co";
     var SB_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpqaXZtYndkYmZ3aWdybHVnYnJhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODE3OTk2MjcsImV4cCI6MjA5NzM3NTYyN30.-tqOb86BhHJ2TdXlaNsLPI8axthkhmOsEOiJcrz38FY";
+    // Public by design. The matching secret lives only in Supabase. Localhost
+    // uses Cloudflare's always-pass test key, which the live function rejects.
+    var TURNSTILE_SITE_KEY = location.hostname === "localhost" ? "1x00000000000000000000AA" : "";
     var form = document.getElementById("inviteForm");
     if (!form) return;
+    var busy = false;
     var msg = document.getElementById("invMsg");
     function say(t) { msg.textContent = t; msg.style.display = "block"; }
+
+    function loadTurnstile() {
+      if (window.turnstile) return Promise.resolve();
+      return new Promise(function (resolve, reject) {
+        var s = document.createElement("script");
+        s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        s.onload = resolve;
+        s.onerror = function () { s.remove(); reject(new Error("Turnstile did not load")); };
+        document.head.appendChild(s);
+      });
+    }
+    // The widget is made at submit time, not page load: the sheet moves this
+    // form around the page, and moving a loaded widget resets it.
+    async function getToken() {
+      if (!TURNSTILE_SITE_KEY) throw new Error("TURNSTILE_SITE_KEY is not set");
+      await loadTurnstile();
+      var id, timer;
+      try {
+        return await new Promise(function (resolve, reject) {
+          function fail(why) { return function () { reject(new Error("Turnstile " + why)); return true; }; }
+          timer = setTimeout(fail("timed out"), 60000);
+          id = window.turnstile.render(document.getElementById("invCheck"), {
+            sitekey: TURNSTILE_SITE_KEY, action: "waitlist", appearance: "interaction-only",
+            callback: resolve, "error-callback": fail("failed"), "timeout-callback": fail("timed out")
+          });
+        });
+      } finally {
+        clearTimeout(timer);
+        if (id) window.turnstile.remove(id);
+      }
+    }
+
     form.addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (busy) return;
       var name = document.getElementById("invName").value.trim();
       var email = document.getElementById("invEmail").value.trim().toLowerCase();
       var note = document.getElementById("invNote").value.trim();
       if (!name || !email) return;
+      busy = true;
       say("Sending…");
       try {
-        var r = await fetch(SB_URL + "/rest/v1/waitlist", {
+        var token = await getToken();
+        var r = await fetch(SB_URL + "/functions/v1/waitlist-signup", {
           method: "POST",
-          headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json", Prefer: "return=minimal" },
-          body: JSON.stringify({ full_name: name, email: email, note: note || null })
+          headers: { apikey: SB_KEY, Authorization: "Bearer " + SB_KEY, "Content-Type": "application/json" },
+          body: JSON.stringify({ full_name: name, email: email, note: note, website_hp: document.getElementById("invTrap").value, token: token })
         });
         if (r.ok) {
           form.querySelectorAll("input,button").forEach(function (el) { el.style.display = "none"; });
@@ -746,7 +788,10 @@
           say("Hmm, that didn't go through — email us at adam@adammadar.com and we'll set you up.");
         }
       } catch (err) {
+        console.error("Early-access request failed:", err);
         say("Hmm, that didn't go through — email us at adam@adammadar.com and we'll set you up.");
+      } finally {
+        busy = false;
       }
     });
   })();
